@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROADGUARD AI · Context-Aware Predictive Safety Intelligence</title>
+<meta name="description" content="Software-only AI research prototype for two-wheeler and pedestrian safety: near-miss detection, explainable risk, pedestrian movement states, what-if simulation and a multilingual assistant.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 4 7v8c0 7.5 5.1 12.9 12 15 6.9-2.1 12-7.5 12-15V7z' fill='%230b1324' stroke='%2322d3ee' stroke-width='2'/><path d='M11 21l5-12 5 12' fill='none' stroke='%2322d3ee' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/landing.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+</head>
+<body>
+<div class="ambient"></div>
+<canvas id="bg-field" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div id="scroll-progress" aria-hidden="true"></div>
+<div id="cursor-dot" aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<!-- ============================== LANDING ============================== -->
+<div id="landing" hidden>
+  <header class="l-nav" id="l-nav">
+    <a class="brand" href="#/" data-brand></a>
+    <nav>
+      <a href="#problem" data-scroll>Problem</a>
+      <a href="#pipeline" data-scroll>Pipeline</a>
+      <a href="#features" data-scroll>Capabilities</a>
+      <a href="#honest" data-scroll>Honesty</a>
+      <a class="btn sm primary magnetic" href="#/command">Launch app</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-chips" id="hero-chips" aria-hidden="true">
+      <div class="hud-chip" data-depth="18" style="left:58%;top:24%">TRACK <b>#07</b> · PEDESTRIAN · <b>approaching crossing</b> 0.82</div>
+      <div class="hud-chip red" data-depth="30" style="left:66%;top:56%">POTENTIAL NEAR MISS · PET <b>0.64 s</b> · HIGH</div>
+      <div class="hud-chip" data-depth="12" style="left:50%;top:76%">YOLO11n + ByteTrack · <b>explainable</b> risk engine</div>
+    </div>
+    <div class="hero-content" id="hero-content">
+      <div class="eyebrow">AI-powered two-wheeler &amp; pedestrian safety · research prototype</div>
+      <h1 id="hero-title">See the risk. Understand the movement. Warn with context.</h1>
+      <p class="lede">ROADGUARD AI turns ordinary road video into explainable safety intelligence: it tracks every road user, estimates movement states,
+        measures how close paths came, and tells you <em>why</em> a situation looks risky, in English, தமிழ் and हिन्दी.</p>
+      <div class="ctas">
+        <a class="btn lg primary magnetic" href="#/command">Launch Command Centre <span data-ico="arrow"></span></a>
+        <button class="btn lg magnetic" id="hero-demo">Run the 40-second demo <span data-ico="play"></span></button>
+      </div>
+    </div>
+    <div class="scroll-cue" id="scroll-cue"><div class="mouse"></div><span>scroll</span><div><div class="chev"></div><div class="chev"></div></div></div>
+  </section>
+
+  <section class="l-section" id="problem">
+    <div class="eyebrow reveal">01 · The actual problem</div>
+    <h2 class="reveal">Detecting a pedestrian is not the same as understanding a <span class="grad-text">conflict</span>.</h2>
+    <p class="sub reveal">A box around a person tells you nothing about whether a scooter will reach the same spot half a second later.
+      ROADGUARD AI reasons about movement over time: where each user is heading, when paths cross, and how much time separated them.</p>
+    <div class="compare" id="compare">
+      <div class="card reveal">
+        <figure id="cmp-left"></figure>
+        <figcaption><span class="tag">Object detection only</span><span class="badge plain dim">2 objects found</span></figcaption>
+      </div>
+      <div class="card hud reveal">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <figure id="cmp-right"></figure>
+        <figcaption><span class="tag" style="color:var(--cyan)">ROADGUARD movement reasoning</span><span class="badge lv-high">PET 0.6 s · high</span></figcaption>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section l-pipeline" id="pipeline">
+    <div class="pipe-sticky">
+      <div class="eyebrow">02 · Pipeline</div>
+      <h2>From pixels to an explained, uncertainty-aware alert.</h2>
+      <div class="pipe-track" id="pipe-track"><div class="pipe-line"><i id="pipe-fill"></i></div></div>
+      <div class="pipe-detail"><div class="k" id="pipe-k"></div><p id="pipe-p"></p></div>
+    </div>
+  </section>
+
+  <section class="l-section" id="features">
+    <div class="eyebrow reveal">03 · Five core capabilities</div>
+    <h2 class="reveal">Built as one connected system, not five demos.</h2>
+    <div class="features stagger" id="feature-grid"></div>
+  </section>
+
+  <section class="l-section" id="honest">
+    <div class="eyebrow reveal">04 · Honest by design</div>
+    <h2 class="reveal">Three numbers that are never mixed up.</h2>
+    <p class="sub reveal">A dangerous-looking situation measured with shaky evidence is reported as <b>uncertain</b>, not as a confident prediction.</p>
+    <div class="honest">
+      <div class="gauges" id="honest-gauges"></div>
+      <div class="limits stagger" id="limits"></div>
+    </div>
+  </section>
+
+  <section class="l-section l-cta">
+    <div class="eyebrow reveal">Software only · runs on a laptop · no hardware</div>
+    <h2 class="reveal">Analyse a scene in under a minute.</h2>
+    <div class="row reveal" style="justify-content:center">
+      <a class="btn lg primary magnetic" href="#/command">Enter Command Centre <span data-ico="arrow"></span></a>
+      <a class="btn lg magnetic" href="#/simulator">Open What-If Simulator</a>
+    </div>
+  </section>
+  <footer class="l-foot">
+    <span>ROADGUARD AI · driver-assistance research prototype · not an autonomous system and not a guarantee of accident prevention.</span>
+    <span>Map data © OpenStreetMap contributors · Detection: Ultralytics YOLO11n (AGPL-3.0)</span>
+  </footer>
+</div>
+
+<!-- ============================== APP SHELL ============================== -->
+<div id="app" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#/" data-brand></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn icon ghost menu-btn" id="menu-btn" aria-label="Menu"><span data-ico="menu"></span></button>
+      <div><div class="crumb" id="crumb">ROADGUARD AI</div><h1 id="page-title">Command Centre</h1></div>
+      <div class="spacer"></div>
+      <label class="sr-only" for="session-picker">Active analysis</label>
+      <select id="session-picker" title="Active analysis session"></select>
+      <div class="seg" id="lang-seg" role="group" aria-label="Language">
+        <button data-lang="en" class="on">EN</button><button data-lang="ta">தமிழ்</button><button data-lang="hi">हिन्दी</button>
+      </div>
+    </header>
+    <section id="view" tabindex="-1"></section>
+  </div>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

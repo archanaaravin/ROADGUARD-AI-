@@ -1,0 +1,4 @@
+# Real-footage detection and tracking. Installs PyTorch (CPU build on Windows, roughly 1 GB on disk).
+# Ultralytics is AGPL-3.0 licensed (code and YOLO11 weights).
+ultralytics>=8.3.0          # YOLO11 support starts at 8.3.0
+lap>=0.5.12                 # required by Ultralytics' ByteTrack tracker

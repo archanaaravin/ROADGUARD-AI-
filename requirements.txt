@@ -1,0 +1,12 @@
+# Core platform (always installed). Python 3.10 - 3.13.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0.30
+pydantic>=2.7
+python-multipart>=0.0.9
+numpy>=1.26
+scipy>=1.11
+opencv-python>=4.9          # same package Ultralytics uses (avoid mixing with opencv-python-headless)
+imageio-ffmpeg>=0.5         # bundled FFmpeg: H.264 previews that play in every browser
+httpx>=0.27                 # optional LLM rephrasing + API tests
+pytest>=8.0
