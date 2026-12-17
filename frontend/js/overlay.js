@@ -166,16 +166,16 @@ export class Overlay {
         const s = this.state(tr, f);
         if (s) {
           const txt = `${STATE_LABEL[s[1]] || s[1]} ${Math.round((s[2] || 0) * 100)}%`;
-          label(ctx, txt, x1, y2 + 16 * dpr, STATE_COLOR[s[1]] === "#334155" ? "#94a3b8" : STATE_COLOR[s[1]], dpr, 10.5);
+          label(ctx, txt, x1, y2 + 16 * dpr, STATE_COLOR[s[1]], dpr, 10.5);
           if (s[5] && this.layers.projection) arrow(ctx, footX, footY, footX + s[5][0] * 34 * dpr, footY + s[5][1] * 34 * dpr, "#ffffff", 1.6 * dpr);
         }
       }
       ctx.globalAlpha = 1;
     }
-    ctx.font = `500 ${10.5 * dpr}px "JetBrains Mono", monospace`;
+    ctx.font = `500 ${10.5 * dpr}px "JetBrains Mono", "Noto Sans Tamil", "Noto Sans Devanagari", monospace`;
     const info = `FRAME ${f} · t=${t.toFixed(2)}s · ${here.length} tracked`;
     const iw = ctx.measureText(info).width + 12 * dpr;
-    ctx.fillStyle = "rgba(5,10,20,.7)"; ctx.fillRect(W - iw - 8 * dpr, 8 * dpr, iw, 20 * dpr);
+    ctx.fillStyle = "rgba(23,22,15,.72)"; ctx.fillRect(W - iw - 8 * dpr, 8 * dpr, iw, 20 * dpr);
     ctx.fillStyle = "rgba(226,232,240,.85)";
     ctx.fillText(info, W - iw - 2 * dpr, 22 * dpr);
   }
@@ -216,7 +216,7 @@ function arrow(ctx, x0, y0, x1, y1, col, w) {
   ctx.closePath(); ctx.fill();
 }
 function label(ctx, text, x, y, col, dpr, size = 11, filled = false) {
-  ctx.font = `500 ${size * dpr}px "JetBrains Mono", monospace`;
+  ctx.font = `500 ${size * dpr}px "JetBrains Mono", "Noto Sans Tamil", "Noto Sans Devanagari", monospace`;
   const w = ctx.measureText(text).width + 8 * dpr, h = (size + 6) * dpr;
   ctx.fillStyle = filled ? hexA(col, 0.9) : "rgba(5,10,20,.78)";
   ctx.fillRect(x, y - h + 3 * dpr, w, h);

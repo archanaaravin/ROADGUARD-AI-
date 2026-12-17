@@ -60,7 +60,7 @@ frame, then **Start analysis**.
 | What-If Simulator | Documented kinematic model; presets in metres plus scenarios rebuilt from analysed events (image pixels); before/after risk; PET, separation, stopping distance, sight line blocked by a parked van; explanation of the change. |
 | AI Safety Assistant | Grounded answers in EN/TA/HI from stored events, tracks and simulation runs; safety concepts; voice input/output where the browser supports it; optional LLM rephrasing guarded against new numbers. |
 | Analytics & Reports | Risk, kinds, interactions, movement-state shares, confidence and reliability histograms, measured processing performance, synthetic ground-truth evaluation, CSV/JSON export. |
-| Road Intelligence | Leaflet + OpenStreetMap; geolocation with permission (else clearly labelled simulated location); user hazard reports with categories, filters and verification status. AI video events are deliberately *not* mapped (no reliable location metadata). |
+| Road Intelligence | Leaflet map. Tiles come through the app's own `/api/tiles` proxy (OpenStreetMap, then Esri as a backup) and are cached on disk, so school networks and ad-blockers no longer leave the map blank; geolocation with permission (else clearly labelled simulated location); user hazard reports with categories, filters and verification status. AI video events are deliberately *not* mapped (no reliable location metadata). |
 
 ---
 
@@ -129,10 +129,10 @@ ROADGUARD-AI/
 * **Port 8000 already in use**: close the other program, or set `RG_PORT` in `backend/.env` and open that port.
 * **“YOLO is not installed”**: run `run.bat` again with internet, or `.venv\Scripts\python -m pip install -r backend\requirements-ai.txt`.
 * **Uploaded video will not open**: convert it to MP4 (H.264). Analysis is capped at 180 s per video by default (`max_seconds`).
-* **Map is blank**: map tiles need internet; reports still save.
+* **Map is blank**: map tiles need internet the first time (the server fetches them and caches them in `data/tiles`). If both OpenStreetMap and Esri are unreachable the map shows a message; reports still save.
 * **Start over**: delete `backend/data/roadguard.db`, `backend/data/videos` and `backend/data/sessions`.
 
 ## 7. Licences and data
 Ultralytics YOLO11 (code and weights) is **AGPL-3.0**: if you distribute a modified version or offer it as a network
-service, read the licence obligations. Leaflet (BSD-2), Space Grotesk and JetBrains Mono (SIL OFL), map data
-© OpenStreetMap contributors (ODbL). Use only footage you are allowed to use, and never stage dangerous road experiments.
+service, read the licence obligations. Leaflet (BSD-2), Fraunces, Inter Tight, Noto Sans Tamil, Noto Sans Devanagari and JetBrains Mono (SIL OFL), map data
+© OpenStreetMap contributors (ODbL) and Esri. Use only footage you are allowed to use, and never stage dangerous road experiments.

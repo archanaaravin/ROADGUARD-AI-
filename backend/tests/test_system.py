@@ -155,3 +155,16 @@ def test_full_api_flow(client):
     h = client.post("/api/hazards", json={"lat": 13.08, "lng": 80.27, "category": "pothole", "location_source": "simulated"})
     assert h.status_code == 201 and h.json()["source"] == "user_report"
     assert client.post("/api/hazards", json={"lat": 13, "lng": 80, "category": "aliens"}).status_code == 422
+
+
+# ----------------------------------------------------------------------------------- map tile proxy
+def test_tile_proxy_validates_and_serves_cache(client):
+    from app.config import settings
+    assert client.get("/api/tiles/nope/1/0/0").status_code == 404
+    assert client.get("/api/tiles/osm/3/9/0").status_code == 404  # x out of range for z=3
+    assert [p["key"] for p in client.get("/api/tiles/info").json()["providers"]] == ["osm", "esri"]
+    cached = settings.data_dir / "tiles" / "osm" / "2" / "1" / "1.png"
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_bytes(b"\x89PNG\r\n\x1a\nfake")
+    r = client.get("/api/tiles/osm/2/1/1")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content.startswith(b"\x89PNG")

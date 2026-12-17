@@ -38,12 +38,12 @@ with sync_playwright() as p:
     page.screenshot(path=f"{OUT}/01_hero.png")
     page.evaluate("document.querySelector('#problem').scrollIntoView()"); page.wait_for_timeout(1400)
     page.screenshot(path=f"{OUT}/02_problem.png")
-    page.evaluate("window.scrollTo(0, document.querySelector('#pipeline').offsetTop + document.querySelector('#pipeline').offsetHeight*0.55)"); page.wait_for_timeout(900)
-    on_nodes = page.eval_on_selector_all(".pipe-node.on", "n => n.length")
-    check("Pipeline lights up with scroll", 3 <= on_nodes <= 8, f"{on_nodes} nodes on")
-    page.screenshot(path=f"{OUT}/03_pipeline.png")
-    page.evaluate("document.querySelector('#features').scrollIntoView()"); page.wait_for_timeout(1200)
-    page.screenshot(path=f"{OUT}/04_features.png")
+    page.evaluate("document.querySelector('#how').scrollIntoView()"); page.wait_for_timeout(1200)
+    page.screenshot(path=f"{OUT}/03_how.png")
+    page.evaluate("document.querySelector('#flow').scrollIntoView()"); page.wait_for_timeout(1200)
+    n_flow = page.eval_on_selector_all(".flow-card", "n => n.length")
+    check("Landing lists the 9-step demo flow", n_flow == 9, f"{n_flow} cards")
+    page.screenshot(path=f"{OUT}/04_flow.png")
     page.evaluate("document.querySelector('#honest').scrollIntoView()"); page.wait_for_timeout(1500)
     page.screenshot(path=f"{OUT}/05_honest.png")
 
@@ -103,10 +103,14 @@ with sync_playwright() as p:
     page.goto(BASE + "/#/explain"); page.wait_for_timeout(3000)
     check("Explanation factors rendered", page.eval_on_selector_all(".factor", "n=>n.length") == 4)
     page.screenshot(path=f"{OUT}/12_explain.png", full_page=True)
-    page.click("#xl button[data-l=ta]"); page.wait_for_timeout(2500)
+    page.click("#xbody .lang-btn[data-lang=ta]"); page.wait_for_timeout(2500)
     txt = page.inner_text("#xbody")
     check("Tamil explanation shown", "அபாயம்" in txt)
     page.screenshot(path=f"{OUT}/13_explain_ta.png")
+    nav_txt = page.inner_text("#nav")
+    check("Tamil translates the whole screen, not just the answer", "கட்டளை மையம்" in nav_txt and "Command Centre" not in nav_txt)
+    missing = page.evaluate("Array.from(window.__i18nMissing || [])")
+    check("No untranslated interface text", not missing, ", ".join(missing[:5]))
     page.click("#lang-seg button[data-lang=en]"); page.wait_for_timeout(800)
 
     # ---------- pedestrians
@@ -123,7 +127,7 @@ with sync_playwright() as p:
     check("Simulator: removing the van lowers risk", "high" in lines.lower() and "low" in lines.lower(), lines[:120].replace("\n", " | "))
     page.screenshot(path=f"{OUT}/16_sim_novan.png")
     page.select_option("#scn", index=2); page.wait_for_timeout(2500)
-    check("Simulator from an analysed event", "image pixels" in page.inner_text("#params") or "Image-pixel" in page.inner_text("#params"))
+    check("Simulator from an analysed event", "screen pixels" in page.inner_text("#params"))
     page.screenshot(path=f"{OUT}/17_sim_event.png")
 
     # ---------- assistant
@@ -141,7 +145,9 @@ with sync_playwright() as p:
     page.screenshot(path=f"{OUT}/19_analytics.png", full_page=True)
 
     # ---------- map
-    page.goto(BASE + "/#/map"); page.wait_for_timeout(2000)
+    page.goto(BASE + "/#/map"); page.wait_for_timeout(4000)
+    tiles = page.eval_on_selector_all("#map .leaflet-tile-loaded", "n => n.length")
+    check("Map tiles load (through the app's own tile proxy)", tiles >= 4, f"{tiles} tiles")
     page.click("#sim"); page.wait_for_timeout(500)
     page.fill("#h-desc", "Faded zebra markings near the school gate"); page.click("#h-save"); page.wait_for_timeout(1200)
     check("Hazard report created via UI", len(api("/api/hazards")) >= 1)

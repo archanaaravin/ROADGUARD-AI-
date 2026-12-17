@@ -1,9 +1,9 @@
 // UI helpers: icons, DOM builder, formatting, toasts, badges and lightweight animated SVG charts.
 import { state } from "./state.js";
+import { t, tmap } from "./i18n.js";
 
 const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ico">${d}</svg>`;
 export const ICONS = {
-  logo: `<svg viewBox="0 0 40 40" fill="none"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M20 3 6 9v9.5C6 27.6 12.1 34 20 37c7.9-3 14-9.4 14-18.5V9z" fill="#0b1324" stroke="url(#lg1)" stroke-width="2"/><path d="M14 27l6-15 6 15" stroke="url(#lg1)" stroke-width="2.2" stroke-linecap="round"/><path d="M16.4 21h7.2" stroke="#22d3ee" stroke-width="2" stroke-dasharray="2 2"/><circle cx="20" cy="12" r="2" fill="#22d3ee"/></svg>`,
   command: P('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
   vision: P('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2"/>'),
   nearmiss: P('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
@@ -44,9 +44,6 @@ export const icon = (name) => ICONS[name] || "";
 
 export function hydrateIcons(root = document) {
   root.querySelectorAll("[data-ico]").forEach((n) => { n.outerHTML = icon(n.dataset.ico); });
-  root.querySelectorAll("[data-brand]").forEach((n, i) => {
-    n.innerHTML = `<span class="brand-mark">${ICONS.logo.replaceAll("lg1", "lg" + i)}</span><span>ROADGUARD AI<small>SAFETY INTELLIGENCE</small></span>`;
-  });
 }
 
 // --------------------------------------------------------------------- DOM
@@ -74,44 +71,44 @@ export const fmt = {
   bytes: (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`),
 };
 
-export const CAT = { pedestrian: "Pedestrian", two_wheeler: "Two-wheeler", bicycle: "Bicycle", car: "Car", bus: "Bus", truck: "Truck" };
-export const CAT_COLOR = { pedestrian: "#22d3ee", two_wheeler: "#f5a524", bicycle: "#fbbf24", car: "#60a5fa", bus: "#a78bfa", truck: "#c084fc" };
-export const LEVEL_LABEL = { high: "High", medium: "Medium", low: "Low", uncertain: "Uncertain" };
-export const LEVEL_COLOR = { high: "#f43f5e", medium: "#f5a524", low: "#22c55e", uncertain: "#a5b4fc" };
-export const KIND_LABEL = { potential_near_miss: "Potential near miss", potential_conflict: "Potential conflict" };
-export const STATE_LABEL = {
+export const CAT = tmap({ pedestrian: "Pedestrian", two_wheeler: "Two-wheeler", bicycle: "Bicycle", car: "Car", bus: "Bus", truck: "Truck" });
+export const CAT_COLOR = { pedestrian: "#f06a1f", two_wheeler: "#3f8fd2", bicycle: "#d9a404", car: "#8aa0b8", bus: "#9b6bc9", truck: "#b07a4f" };
+export const LEVEL_LABEL = tmap({ high: "High", medium: "Medium", low: "Low", uncertain: "Uncertain" });
+export const LEVEL_COLOR = { high: "#c9302c", medium: "#d98e04", low: "#2f7d4f", uncertain: "#a39e90" };
+export const KIND_LABEL = tmap({ potential_near_miss: "Potential near miss", potential_conflict: "Potential conflict" });
+export const STATE_LABEL = tmap({
   walking_straight: "Walking straight", approaching_crossing: "Approaching crossing", moving_towards_road: "Moving towards road",
   stationary: "Relatively stationary", changing_direction: "Changing direction", moving_away: "Moving away", uncertain: "Uncertain",
-};
+});
 export const STATE_COLOR = {
-  walking_straight: "#38bdf8", approaching_crossing: "#f5a524", moving_towards_road: "#fb7185", stationary: "#64748b",
-  changing_direction: "#c084fc", moving_away: "#22c55e", uncertain: "#334155",
+  walking_straight: "#3f8fd2", approaching_crossing: "#d98e04", moving_towards_road: "#c9302c", stationary: "#8d887a",
+  changing_direction: "#9b6bc9", moving_away: "#2f7d4f", uncertain: "#cbc3b0",
 };
-export const INTERACTION = { pedestrian_two_wheeler: "Pedestrian ↔ two-wheeler", pedestrian_vehicle: "Pedestrian ↔ vehicle", two_wheeler_vehicle: "Two-wheeler ↔ vehicle" };
-export const REVIEW = { unreviewed: "Not reviewed", confirmed: "Confirmed by reviewer", dismissed: "Dismissed by reviewer" };
+export const INTERACTION = tmap({ pedestrian_two_wheeler: "Pedestrian ↔ two-wheeler", pedestrian_vehicle: "Pedestrian ↔ vehicle", two_wheeler_vehicle: "Two-wheeler ↔ vehicle" });
+export const REVIEW = tmap({ unreviewed: "Not reviewed", confirmed: "Confirmed by reviewer", dismissed: "Dismissed by reviewer" });
 
 export const levelBadge = (lv, indicative) =>
-  `<span class="badge lv-${lv}" title="${lv === "uncertain" ? "Evidence confidence too low. Indicative severity: " + (indicative || "?") : "Risk level"}">${LEVEL_LABEL[lv] || lv}${lv === "uncertain" && indicative ? ` · ${indicative}?` : ""}</span>`;
+  `<span class="badge lv-${lv}" title="${lv === "uncertain" ? t("Evidence confidence too low. Indicative severity: {x}", { x: LEVEL_LABEL[indicative] || "?" }) : t("Risk level")}">${LEVEL_LABEL[lv] || lv}${lv === "uncertain" && indicative ? ` · ${LEVEL_LABEL[indicative] || indicative}?` : ""}</span>`;
 export const kindBadge = (k) => `<span class="badge plain ${k === "potential_near_miss" ? "kind-nm" : "kind-pc"}">${KIND_LABEL[k] || k}</span>`;
 
 export function dirWord(deg) {
   if (deg === null || deg === undefined) return "—";
   const words = ["→ right", "↘ right, towards camera", "↓ towards camera", "↙ left, towards camera", "← left", "↖ left, away", "↑ away from camera", "↗ right, away"];
-  return words[Math.floor((((deg % 360) + 360) % 360 + 22.5) / 45) % 8];
+  return t(words[Math.floor((((deg % 360) + 360) % 360 + 22.5) / 45) % 8]);
 }
 
 // --------------------------------------------------------------------- toasts
 export function toast(message, type = "info", ms = 4200) {
   const box = document.getElementById("toasts");
   const ic = type === "err" ? "x" : type === "ok" ? "check" : "info";
-  const el = h(`<div class="toast ${type}"><span style="color:${type === "err" ? "var(--red)" : type === "ok" ? "var(--green)" : "var(--cyan)"}">${icon(ic)}</span><div>${esc(message)}</div></div>`);
+  const el = h(`<div class="toast ${type}"><span style="color:${type === "err" ? "#ff8a7a" : type === "ok" ? "#8fd3a6" : "#f5a67a"}">${icon(ic)}</span><div>${esc(message)}</div></div>`);
   el.querySelector("svg").style.width = "18px";
   box.appendChild(el);
   setTimeout(() => { el.classList.add("leaving"); setTimeout(() => el.remove(), 320); }, ms);
 }
 
 export function emptyState(title, body, ic = "info") {
-  return `<div class="empty">${icon(ic)}<div style="font-weight:600;color:var(--text)">${esc(title)}</div><div class="small">${body}</div></div>`;
+  return `<div class="empty">${icon(ic)}<div class="et">${esc(title)}</div><div class="small">${body}</div></div>`;
 }
 
 // --------------------------------------------------------------------- number animation
@@ -129,18 +126,18 @@ export function countUp(el, to, decimals = 0, ms = 1100) {
 }
 
 // --------------------------------------------------------------------- charts (SVG)
-export function ringGauge(value, { color = "#22d3ee", label = "", size = 104, stroke = 8, text } = {}) {
+export function ringGauge(value, { color = "#17160f", label = "", size = 104, stroke = 8, text } = {}) {
   const r = (size - stroke) / 2 - 2;
   const c = 2 * Math.PI * r;
   const v = value === null || value === undefined ? 0 : Math.max(0, Math.min(1, value));
   const id = "g" + Math.random().toString(36).slice(2, 8);
   return `<svg viewBox="0 0 ${size} ${size}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".5"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${stroke}"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e4ddcd" stroke-width="${stroke}"/>
     <circle class="gauge-arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${stroke}" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${c}" data-target="${c * (1 - v)}" transform="rotate(-90 ${size / 2} ${size / 2})"
-      style="transition:stroke-dashoffset 1.3s cubic-bezier(.16,1,.3,1);filter:drop-shadow(0 0 6px ${color}80)"/>
-    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#e6edf7" font-family="Space Grotesk" font-size="${size * 0.22}" font-weight="600">${text ?? (value === null || value === undefined ? "—" : Math.round(v * 100) + "%")}</text>
-    ${label ? `<text x="50%" y="${size * 0.7}" text-anchor="middle" fill="#64748f" font-family="JetBrains Mono" font-size="${size * 0.085}">${label}</text>` : ""}</svg>`;
+      style="transition:stroke-dashoffset 1.3s cubic-bezier(.16,1,.3,1)"/>
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#17160f" font-family="Fraunces" font-size="${size * 0.22}" font-weight="400">${text ?? (value === null || value === undefined ? "—" : Math.round(v * 100) + "%")}</text>
+    ${label ? `<text x="50%" y="${size * 0.7}" text-anchor="middle" fill="#8d887a" font-family="JetBrains Mono" font-size="${size * 0.085}">${label}</text>` : ""}</svg>`;
 }
 
 export function animateGauges(root) {
@@ -154,21 +151,21 @@ export function donut(entries, { size = 150, stroke = 18, center = "" } = {}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   let off = 0;
-  const arcs = total === 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${stroke}"/>` :
+  const arcs = total === 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e4ddcd" stroke-width="${stroke}"/>` :
     entries.filter((e) => e.value > 0).map((e, i) => {
       const len = (e.value / total) * c;
       const s = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${e.color}" stroke-width="${stroke}" stroke-dasharray="${Math.max(0, len - 2)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size / 2} ${size / 2})" style="animation:barRight .9s ${i * 0.08}s both"><title>${esc(e.label)}: ${e.value}</title></circle>`;
       off += len;
       return s;
     }).join("");
-  return `<svg viewBox="0 0 ${size} ${size}">${arcs}<text x="50%" y="47%" text-anchor="middle" fill="#e6edf7" font-family="Space Grotesk" font-size="28" font-weight="600">${total}</text><text x="50%" y="62%" text-anchor="middle" fill="#64748f" font-family="JetBrains Mono" font-size="10">${esc(center)}</text></svg>`;
+  return `<svg viewBox="0 0 ${size} ${size}">${arcs}<text x="50%" y="47%" text-anchor="middle" fill="#17160f" font-family="Fraunces" font-size="32" font-weight="400">${total}</text><text x="50%" y="62%" text-anchor="middle" fill="#8d887a" font-family="JetBrains Mono" font-size="10">${esc(center)}</text></svg>`;
 }
 
 export function legendHTML(entries) {
   return `<div class="legend" style="display:grid;gap:8px">${entries.map((e) => `<span><i style="background:${e.color}"></i>${esc(e.label)} <b class="num" style="margin-left:auto;color:var(--text)">${e.value}</b></span>`).join("")}</div>`;
 }
 
-export function barChart(entries, { height = 180, color = "#22d3ee", yLabel = "" } = {}) {
+export function barChart(entries, { height = 180, color = "#17160f", yLabel = "" } = {}) {
   const W = 420, H = height, pad = { l: 30, r: 8, t: 14, b: 28 };
   const max = Math.max(1, ...entries.map((e) => e.value));
   const bw = (W - pad.l - pad.r) / Math.max(1, entries.length);
@@ -180,20 +177,20 @@ export function barChart(entries, { height = 180, color = "#22d3ee", yLabel = ""
       <text class="val" x="${x + bw * 0.32}" y="${y - 4}" text-anchor="middle">${e.value}</text>
       <text x="${x + bw * 0.32}" y="${H - 10}" text-anchor="middle">${esc(e.short || e.label)}</text></g>`;
   }).join("");
-  const grid = [0.25, 0.5, 0.75, 1].map((k) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b - (H - pad.t - pad.b) * k}" y2="${H - pad.b - (H - pad.t - pad.b) * k}" stroke="rgba(255,255,255,.05)"/>`).join("");
+  const grid = [0.25, 0.5, 0.75, 1].map((k) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b - (H - pad.t - pad.b) * k}" y2="${H - pad.b - (H - pad.t - pad.b) * k}" stroke="#e4ddcd"/>`).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${bars}<text x="4" y="12">${esc(yLabel)}</text></svg>`;
 }
 
-export function hbars(entries, { color = "#22d3ee", unit = "" } = {}) {
+export function hbars(entries, { color = "#17160f", unit = "" } = {}) {
   const max = Math.max(1, ...entries.map((e) => e.value));
   return `<div style="display:grid;gap:10px">${entries.map((e, i) => `
     <div style="display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:13px">
       <span class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.label)}</span>
-      <div style="height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden"><div class="hbar-anim" style="animation-delay:${i * 0.05}s;height:100%;width:${(100 * e.value) / max}%;border-radius:6px;background:${e.color || color}"></div></div>
+      <div style="height:10px;border-radius:6px;background:#e4ddcd;overflow:hidden"><div class="hbar-anim" style="animation-delay:${i * 0.05}s;height:100%;width:${(100 * e.value) / max}%;border-radius:6px;background:${e.color || color}"></div></div>
       <span class="num small" style="text-align:right">${e.display ?? e.value}${unit}</span></div>`).join("")}</div>`;
 }
 
-export function histogram(bins, { color = "#22d3ee", label = "" } = {}) {
+export function histogram(bins, { color = "#17160f", label = "" } = {}) {
   return barChart(bins.map((v, i) => ({ label: `${(i / bins.length).toFixed(1)}–${((i + 1) / bins.length).toFixed(1)}`, short: (i / bins.length).toFixed(1), value: v, color })), { height: 160, yLabel: label });
 }
 

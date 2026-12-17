@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
-from .api import events, misc, sessions, videos
+from .api import events, misc, sessions, tiles, videos
 from .config import settings
 from .database import SessionLocal, init_db
 from .models import AnalysisSession, Video
@@ -59,7 +59,7 @@ app = FastAPI(title="ROADGUARD AI API", version=settings.version, lifespan=lifes
                           "Research prototype: outputs are algorithmic estimates, not confirmed incidents.")
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 
-for r in (videos.router, sessions.router, events.router, misc.router):
+for r in (videos.router, sessions.router, events.router, misc.router, tiles.router):
     app.include_router(r)
 
 

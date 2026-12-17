@@ -57,5 +57,6 @@ precision/recall 1.0, YOLO requests return a clear 503 explaining how to install
 - [ ] A real road clip of yours: draw zones, analyse, check that events make sense; note false positives.
 - [ ] Tamil and Hindi wording reviewed by native speakers (template file `backend/app/core/i18n.py`, assistant texts in `services/assistant.py`).
 - [ ] Voice: text-to-speech voices for ta-IN / hi-IN exist on the demo laptop (Windows: Settings → Time & language → Speech).
-- [ ] Map tiles load with internet; geolocation permission prompt works.
+- [ ] Map tiles load with internet (through `/api/tiles`); geolocation permission prompt works.
+- [ ] Switching to தமிழ் or हिन्दी translates every screen (menu, headings, buttons, charts), not only the assistant.
 - [ ] Record measured FPS on the demo laptop and update README §4.
