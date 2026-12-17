@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+backend/.env
+backend/data/*
+!backend/data/models/
+backend/data/models/*
+!backend/data/models/yolo11n.pt
+.pytest_cache/
