@@ -71,8 +71,8 @@ Most are released for research and often non-commercial use. Check terms before 
    tracking stability (ID switches) and processing FPS, with hardware and the train/tune vs test split stated.
 5. Tune thresholds only on the tuning split; report on the untouched test split.
 
-## 6. Competitor and innovation analysis (to do, with sources)
-This build does not include a researched competitor survey. Before the pitch, collect sources (papers, product
+## 6. Competitor and innovation analysis
+A sourced comparison table is in the README (§4 What is new). To extend it, collect sources (papers, product
 pages) on: surrogate-safety video analytics for traffic engineering; ADAS pedestrian detection; pedestrian
 crossing-intention research using JAAD/PIE; near-miss video analytics vendors. For each, record what it does, its
 approach, its limitations and a link. Present ROADGUARD's defensible angle as the **combination**: two-wheeler +
@@ -102,7 +102,7 @@ analysed events, and grounded multilingual (Tamil/Hindi) explanations. Do not cl
 4. Explanations generated from engine numbers, tested to match in three languages.
 5. Tamil and Hindi support with a grounded assistant: clear local social impact.
 6. What-if simulator that connects to analysed events and shows occlusion by parked vehicles.
-7. Measured evaluation harness (synthetic ground truth) and 41 automated tests.
+7. Measured evaluation harness (synthetic ground truth) and 42 automated tests.
 8. Human-in-the-loop review that separates algorithmic labels from confirmed incidents.
 9. Polished, distinctive UI with motion design that serves the story.
 10. Runs on a laptop, offline, one click, no hardware.

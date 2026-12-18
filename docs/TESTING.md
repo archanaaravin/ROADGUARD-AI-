@@ -4,7 +4,7 @@ All numbers below were measured while building this version on a 2-vCPU cloud Li
 (Python 3.13, Chrome headless). Re-run them on your laptop and replace these numbers before presenting.
 
 ## 1. Automated tests: `run.bat --test` (or `cd backend && python -m pytest`)
-**41 passed (≈30 s).** Coverage by feature:
+**42 passed (≈30 s).** Coverage by feature:
 
 | Feature | Tests (backend/tests) |
 |---|---|
@@ -16,13 +16,17 @@ All numbers below were measured while building this version on a 2-vCPU cloud Li
 | Synthetic evaluation | ground truth as scripted; recall = precision = 1; 2.5 s interaction stored as conflict, not near miss; no events in the non-conflicting episode; occluded pedestrian keeps one ID |
 | What-if | parked van removal lowers risk; deterministic; base scenario not mutated (reset-safe); speed raises stopping distance; low tracking lowers confidence not severity; comparison in 3 languages |
 | Assistant | language detection + intent for EN/TA/HI; concepts; summary; translate; missing data reported instead of guessed |
+| Map tiles | tile proxy rejects unknown providers and out-of-range tiles, lists providers in fallback order, serves cached tiles |
 | API | health/system; upload type and content validation (415/422); full flow: synthetic → analysis → 3 events → explanations ×3 languages → snapshot → Range request (206) → review → simulate from event → invalid parameter (422) → Tamil assistant grounded on the event → analytics → CSV → hazards (201 / 422) |
 
 ## 2. Browser walk-through (headless Chrome, `tools/e2e_roadguard.py`)
-19/19 checks passed with **no JavaScript errors**: landing hero reveal, scroll-driven pipeline, Command Centre,
-demo started from the UI and completed, object inspector, near-miss cards + evidence + replay, review persisted,
-explanation factors, Tamil explanation, pedestrian list and state band, simulator (van removal HIGH → LOW, event
-scenario), assistant answers in EN/TA/HI, analytics evaluation table, hazard report created, populated Command Centre.
+22 checks: landing hero and 9-step demo flow, Command Centre, demo started from the UI and completed, object
+inspector, near-miss cards + evidence + replay, review persisted, explanation factors, Tamil explanation,
+**whole interface switches to Tamil**, **0 untranslated phrases**, pedestrian list and state band, simulator (van
+removal HIGH → LOW, event scenario), assistant answers in EN/TA/HI, analytics evaluation table, **map tiles load
+through the app's tile proxy**, hazard report created, no JavaScript errors.
+In the build VM 20/22 passed: the map-tile check and the JavaScript-error check failed only because that VM has no
+access to the map servers. Run it on a machine with internet to see 22/22.
 
 ## 3. Event detector on synthetic ground truth (simulated detector noise)
 
